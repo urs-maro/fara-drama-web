@@ -48,6 +48,10 @@
   dialog li { margin:4px 0; }
   .set { display:grid; gap:10px; }
   .set label { font-weight:600; font-size:14px; display:grid; gap:4px; }
+  #btnUpd { font-size:20px; padding:6px 12px; }
+  #updBar { position:sticky; top:0; z-index:5; background:var(--accent); color:#fff; text-align:center; padding:10px; font-weight:600; }
+  #updBar[hidden] { display:none; }
+  #updBar button { margin-left:8px; padding:6px 12px; }
   #splash { position:fixed; inset:0; background:var(--night); display:flex; flex-direction:column; align-items:center; justify-content:center;
             gap:14px; z-index:9; transition: opacity .4s; color:var(--parch); }
   #splash img { width:150px; height:150px; }
@@ -57,10 +61,13 @@
 <body>
 <div id="splash"><img src="assets/icon-512.png" alt=""><small id="splashVer"></small></div>
 
+<div id="updBar" hidden>Versiune nouă disponibilă. <button id="btnUpdNow">Actualizează acum</button></div>
+
 <div class="wrap">
   <header>
     <img src="assets/favicon.png" alt="">
     <h1>Fără dramă!</h1>
+    <button id="btnUpd" title="Actualizează">⟳</button>
     <button id="btnHelp">Ajutor</button>
     <button id="btnSettings">Setări</button>
   </header>

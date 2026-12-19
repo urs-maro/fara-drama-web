@@ -1,5 +1,10 @@
 # Fără dramă (iPhone) – Istoric versiuni
 
+## v1.2 — 20 decembrie 2026
+- **Nou:** butonul **⟳** din colțul de sus verifică dacă există o versiune nouă și o instalează imediat (golește memoria veche și repornește pagina). Textul scris se păstrează.
+- La pornire și la revenirea în aplicație, dacă există o versiune nouă, apare sus bara „Versiune nouă disponibilă – Actualizează acum”.
+- Fișierul `version.json` spune care e ultima versiune; se citește mereu de pe internet.
+
 ## v1.1 — 20 decembrie 2026
 - **Corectat:** textul numerotat cu liniuță lungă (`2 — Cearta`) sau cu etichetă (`1 (hook)`, `8 (final)`) ieșea pe un singur slide.
 - Formate noi: `1 — Titlu`, `1 - Titlu`, `1 (hook)`, numărul singur pe rând; la cele cu paranteză, primul rând de sub număr devine titlul.

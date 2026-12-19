@@ -1,5 +1,5 @@
 /* Fără dramă – funcționează și offline. Schimbă CACHE la fiecare versiune nouă. */
-const CACHE = "fara-drama-v1.1";
+const CACHE = "fara-drama-v1.2";
 const FILES = ["./", "index.html", "app.js", "render.js", "manifest.webmanifest",
   "assets/bg_template.png", "assets/apple-touch-icon.png", "assets/favicon.png", "assets/icon-192.png", "assets/icon-512.png",
   "assets/fonts/EBGaramond-Regular.woff2", "assets/fonts/EBGaramond-Bold.woff2", "assets/fonts/EBGaramond-Italic.woff2"];
@@ -11,6 +11,7 @@ self.addEventListener("activate", e => {
 // rețea întâi (ca să vină mereu versiunea nouă), cache dacă nu e internet
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).pathname.endsWith("version.json")) return;   // mereu de pe internet
   e.respondWith(fetch(e.request).then(r => {
     const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r;
   }).catch(() => caches.match(e.request)));

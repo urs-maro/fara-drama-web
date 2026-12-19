@@ -1,8 +1,12 @@
 /* Fără dramă – aplicația web (iPhone). by Ionuț Crețu */
 "use strict";
 
-const VERSION = "1.1";
+const VERSION = "1.2";
 const WHATS_NEW = {
+  "1.2": [
+    "Buton nou ⟳ sus: verifică și instalează imediat versiunea nouă.",
+    "La pornire, dacă există o versiune nouă, apare sus „Actualizează acum”.",
+  ],
   "1.1": [
     "Recunoaște și numerotarea „2 — Titlu”, „1 (hook)”, „8 (final)” sau numărul singur pe rând.",
     "La „1 (hook)” / „8 (final)”, primul rând de sub număr devine titlul.",
@@ -175,6 +179,34 @@ function whatsNew(force) {
   $("dlgNew").showModal();
 }
 
+/* ---------- actualizare ---------- */
+async function latestVersion() {
+  try { const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" }); return (await r.json()).version; }
+  catch { return null; }
+}
+function newer(a, b) { const x = a.split(".").map(Number), y = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
+
+async function hardUpdate() {
+  status("Actualizez…");
+  ls.set("text", txt.value);
+  try {
+    if ("serviceWorker" in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+  } catch {}
+  location.replace(location.pathname + "?v=" + Date.now());
+}
+
+async function checkUpdate(manual) {
+  const v = await latestVersion();
+  if (v && newer(v, VERSION)) {
+    if (manual) return hardUpdate();
+    $("updBar").hidden = false;
+  } else if (manual) {
+    status(v ? `Ai deja ultima versiune (v${VERSION}).` : "Nu pot verifica acum – ești conectat la internet?");
+  }
+}
+
 /* ---------- pornire ---------- */
 async function init() {
   $("splashVer").textContent = `v${VERSION} · by Ionuț Crețu`;
@@ -196,6 +228,9 @@ async function init() {
     catch { txt.focus(); status("Ține apăsat în căsuța de text → Lipește."); }
   };
   $("btnSave").onclick = save;
+  $("btnUpd").onclick = () => checkUpdate(true);
+  $("btnUpdNow").onclick = hardUpdate;
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(false); });
   $("btnHelp").onclick = () => $("dlgHelp").showModal();
   $("btnSettings").onclick = () => { $("setInfo").textContent = ""; $("dlgSet").showModal(); };
   $("fBg").onchange = e => setFile("bg", e.target.files[0], false);
@@ -211,5 +246,7 @@ async function init() {
   setTimeout(() => { $("splash").style.opacity = 0; setTimeout(() => { $("splash").remove(); whatsNew(); }, 400); }, 900);
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (location.search.includes("v=")) history.replaceState(null, "", location.pathname);
+  checkUpdate(false);
 }
 init();
