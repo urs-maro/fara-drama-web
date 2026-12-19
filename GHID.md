@@ -1,5 +1,5 @@
 # Fără dramă (iPhone) – Ghid de utilizare
-*v1.2 · by Ionuț Crețu*
+*v1.3 · by Ionuț Crețu*
 
 ## Instalare (o singură dată)
 1. Deschide în **Safari**: `https://urs-maro.github.io/fara-drama-web`

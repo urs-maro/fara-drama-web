@@ -1,5 +1,11 @@
 # Fără dramă (iPhone) – Istoric versiuni
 
+## v1.3 — 20 decembrie 2026
+- **Corectat:** aplicația putea rămâne blocată pe logo la pornire, mai ales după o actualizare. Cauza: pe iPhone, memoria internă a paginii (IndexedDB) uneori nu răspunde la prima deschidere.
+- Memoria are acum o limită de timp de 1,5 secunde; dacă nu răspunde, aplicația pornește cu fundalul și fonturile implicite.
+- Logo-ul de pornire dispare după cel mult 4 secunde, orice s-ar întâmpla.
+- Dacă fundalul ales nu se poate deschide, se folosește automat foaia arsă.
+
 ## v1.2 — 20 decembrie 2026
 - **Nou:** butonul **⟳** din colțul de sus verifică dacă există o versiune nouă și o instalează imediat (golește memoria veche și repornește pagina). Textul scris se păstrează.
 - La pornire și la revenirea în aplicație, dacă există o versiune nouă, apare sus bara „Versiune nouă disponibilă – Actualizează acum”.

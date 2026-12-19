@@ -1,8 +1,12 @@
 /* Fără dramă – aplicația web (iPhone). by Ionuț Crețu */
 "use strict";
 
-const VERSION = "1.2";
+const VERSION = "1.3";
 const WHATS_NEW = {
+  "1.3": [
+    "Corectat: aplicația putea rămâne blocată pe logo la pornire.",
+    "Pornește mereu, chiar dacă memoria telefonului răspunde greu.",
+  ],
   "1.2": [
     "Buton nou ⟳ sus: verifică și instalează imediat versiunea nouă.",
     "La pornire, dacă există o versiune nouă, apare sus „Actualizează acum”.",
@@ -34,17 +38,20 @@ let slides = [], cur = 0, bgImg = null, timer = null;
 const DB = (() => {
   let dbp;
   const open = () => dbp || (dbp = new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error("no idb"));
     const r = indexedDB.open("fara-drama", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("files");
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-  }));
-  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => {
+    r.onsuccess = () => res(r.result); r.onerror = () => { dbp = null; rej(r.error); };
+    r.onblocked = () => { dbp = null; rej(new Error("blocked")); };
+  }).catch(e => { dbp = null; throw e; }));
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+  const tx = async (mode, fn) => { const db = await withTimeout(open(), 1500); return new Promise((res, rej) => {
     const t = db.transaction("files", mode); const q = fn(t.objectStore("files"));
     t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
   return {
     get: k => tx("readonly", s => s.get(k)).catch(() => null),
     set: (k, v) => tx("readwrite", s => s.put(v, k)),
-    del: k => tx("readwrite", s => s.delete(k)),
+    del: k => tx("readwrite", s => s.delete(k)).catch(() => null),
   };
 })();
 const ls = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
@@ -72,10 +79,11 @@ async function loadFonts() {
   }
 }
 
+function loadImg(url) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
 async function loadBg() {
   const custom = await DB.get("bg");
-  const url = custom ? URL.createObjectURL(custom) : "assets/bg_template.png";
-  bgImg = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+  try { bgImg = await loadImg(custom ? URL.createObjectURL(custom) : "assets/bg_template.png"); }
+  catch { bgImg = await loadImg("assets/bg_template.png").catch(() => null); }
 }
 
 /* ---------- previzualizare ---------- */
@@ -241,9 +249,16 @@ async function init() {
     await loadFonts(); await loadBg(); preview(); $("setInfo").textContent = "Revenit la foaia arsă și EB Garamond.";
   };
 
-  await Promise.all([loadFonts(), loadBg()]);
-  preview();
-  setTimeout(() => { $("splash").style.opacity = 0; setTimeout(() => { $("splash").remove(); whatsNew(); }, 400); }, 900);
+  let splashGone = false;
+  const hideSplash = () => { if (splashGone) return; splashGone = true; const sp = $("splash");
+    if (sp) { sp.style.opacity = 0; setTimeout(() => { sp.remove(); whatsNew(); }, 400); } else whatsNew(); };
+  const safety = setTimeout(hideSplash, 4000);        // plasă de siguranță
+  try {
+    await Promise.race([Promise.all([loadFonts().catch(() => {}), loadBg().catch(() => {})]),
+                        new Promise(r => setTimeout(r, 3500))]);
+    preview();
+  } catch (e) { status("Eroare la pornire: " + e.message); }
+  setTimeout(() => { clearTimeout(safety); hideSplash(); }, 600);
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   if (location.search.includes("v=")) history.replaceState(null, "", location.pathname);
