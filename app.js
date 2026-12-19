@@ -1,0 +1,210 @@
+/* Fără dramă – aplicația web (iPhone). by Ionuț Crețu */
+"use strict";
+
+const VERSION = "1.0";
+const WHATS_NEW = {
+  "1.0": [
+    "Prima versiune pentru iPhone.",
+    "Lipești textul și vezi slide-urile pe loc, la fel ca în aplicația de Windows.",
+    "„Salvează slide-urile în Poze” le trimite pe toate odată în galerie.",
+    "Butonul „Evidențiază” colorează cuvintele selectate.",
+    "Fundalul și fonturile se pot schimba din Setări.",
+  ],
+};
+const EXAMPLE = `# Tata mi-a pus un cărbune în palmă.
+Era rece. Nu m-a ars. Dar mi-a lăsat palma **neagră**.
+---
+# Alege-ți focul
+Stai lângă cei care te **luminează**, nu lângă cei care te pătează.`;
+
+const $ = id => document.getElementById(id);
+const txt = $("txt"), cv = $("cv");
+let slides = [], cur = 0, bgImg = null, timer = null;
+
+/* ---------- stocare (setări personalizate) ---------- */
+const DB = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open("fara-drama", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("files");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => {
+    const t = db.transaction("files", mode); const q = fn(t.objectStore("files"));
+    t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+  return {
+    get: k => tx("readonly", s => s.get(k)).catch(() => null),
+    set: (k, v) => tx("readwrite", s => s.put(v, k)),
+    del: k => tx("readwrite", s => s.delete(k)),
+  };
+})();
+const ls = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
+             set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+/* ---------- încărcare fonturi și fundal ---------- */
+const DEFAULT_FONTS = { regular: "assets/fonts/EBGaramond-Regular.woff2", bold: "assets/fonts/EBGaramond-Bold.woff2",
+                        italic: "assets/fonts/EBGaramond-Italic.woff2" };
+const loadedFaces = {};
+
+async function loadFonts() {
+  for (const kind of ["regular", "bold", "italic"]) {
+    const custom = await DB.get("font_" + kind);
+    const src = custom ? await custom.arrayBuffer() : `url(${DEFAULT_FONTS[kind]})`;
+    const face = new FontFace(FAM[kind], src);
+    try {
+      await face.load();
+      if (loadedFaces[kind]) document.fonts.delete(loadedFaces[kind]);
+      document.fonts.add(face); loadedFaces[kind] = face;
+    } catch (e) {
+      status("Nu am putut încărca fontul ales; folosesc fontul implicit.");
+      await DB.del("font_" + kind);
+      const f = new FontFace(FAM[kind], `url(${DEFAULT_FONTS[kind]})`); await f.load(); document.fonts.add(f); loadedFaces[kind] = f;
+    }
+  }
+}
+
+async function loadBg() {
+  const custom = await DB.get("bg");
+  const url = custom ? URL.createObjectURL(custom) : "assets/bg_template.png";
+  bgImg = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+}
+
+/* ---------- previzualizare ---------- */
+function schedule(ms = 300) { clearTimeout(timer); timer = setTimeout(preview, ms); ls.set("text", txt.value); }
+
+function preview() {
+  slides = parseDeck(txt.value);
+  if (!slides.length || !bgImg) {
+    const c = cv.getContext("2d"); c.fillStyle = "#140e0a"; c.fillRect(0, 0, cv.width, cv.height);
+    $("navLbl").textContent = "–"; return;
+  }
+  cur = Math.max(0, Math.min(cur, slides.length - 1));
+  renderSlide(cv, slides[cur], cur + 1, slides.length, bgImg);
+  $("navLbl").textContent = `Slide ${cur + 1} din ${slides.length}`;
+}
+
+function step(d) { if (slides.length) { cur = (cur + d + slides.length) % slides.length; preview(); } }
+
+/* ---------- evidențiere ---------- */
+function toggleHighlight() {
+  let a = txt.selectionStart, b = txt.selectionEnd, v = txt.value;
+  if (a === b) {                                   // fără selecție: cuvântul de sub cursor
+    while (a > 0 && !/\s/.test(v[a - 1])) a--;
+    while (b < v.length && !/\s/.test(v[b])) b++;
+  }
+  while (a < b && /\s/.test(v[a])) a++;
+  while (b > a && /\s/.test(v[b - 1])) b--;
+  if (a === b) return;
+  let sel = v.slice(a, b), out, na, nb;
+  if (sel.length > 4 && sel.startsWith("**") && sel.endsWith("**")) {
+    out = v.slice(0, a) + sel.slice(2, -2) + v.slice(b); na = a; nb = b - 4;
+  } else if (v.slice(a - 2, a) === "**" && v.slice(b, b + 2) === "**") {
+    out = v.slice(0, a - 2) + sel + v.slice(b + 2); na = a - 2; nb = b - 2;
+  } else {
+    out = v.slice(0, a) + "**" + sel + "**" + v.slice(b); na = a; nb = b + 4;
+  }
+  txt.focus();
+  txt.setSelectionRange(0, v.length);
+  if (!document.execCommand || !document.execCommand("insertText", false, out)) txt.value = out;  // păstrează Undo unde se poate
+  txt.setSelectionRange(na, nb);
+  schedule(100);
+}
+
+/* ---------- salvare ---------- */
+function status(t) { $("status").textContent = t; }
+
+async function renderAll() {
+  const files = [], c = document.createElement("canvas");
+  for (let i = 0; i < slides.length; i++) {
+    status(`Generez slide-ul ${i + 1} din ${slides.length}…`);
+    renderSlide(c, slides[i], i + 1, slides.length, bgImg);
+    const blob = await new Promise(r => c.toBlob(r, "image/png"));
+    files.push(new File([blob], `slide_${String(i + 1).padStart(2, "0")}.png`, { type: "image/png" }));
+    await new Promise(r => setTimeout(r, 0));
+  }
+  return files;
+}
+
+async function save() {
+  slides = parseDeck(txt.value);
+  if (!slides.length) { status("Lipește întâi textul poveștii."); return; }
+  $("btnSave").disabled = true;
+  try {
+    const files = await renderAll();
+    showGallery(files);
+    if (navigator.canShare && navigator.canShare({ files })) {
+      status("Alege „Salvează imaginile” ca să ajungă în Poze.");
+      try { await navigator.share({ files }); status(`Gata: ${files.length} slide-uri.`); }
+      catch (e) { if (e.name !== "AbortError") throw e; status("Anulat. Poți ține apăsat pe imaginile de mai jos → Salvează în Poze."); }
+    } else {
+      status("Ține apăsat pe fiecare imagine de mai jos → „Salvează în Poze”.");
+    }
+  } catch (e) {
+    status("Eroare: " + e.message);
+  } finally { $("btnSave").disabled = false; }
+}
+
+function showGallery(files) {
+  const g = $("gallery"); g.innerHTML = "";
+  for (const f of files) { const im = new Image(); im.src = URL.createObjectURL(f); im.alt = f.name; g.appendChild(im); }
+}
+
+/* ---------- setări ---------- */
+async function setFile(key, file, isFont) {
+  if (!file) return;
+  if (isFont) {
+    try { const face = new FontFace("FDTest" + Date.now(), await file.arrayBuffer()); await face.load(); }
+    catch { $("setInfo").textContent = "Nu pot deschide fontul ales."; return; }
+  }
+  await DB.set(key, file);
+  $("setInfo").textContent = "Salvat.";
+  await (isFont ? loadFonts() : loadBg()); preview();
+}
+
+/* ---------- ce e nou ---------- */
+function whatsNew(force) {
+  if (!force && ls.get("seen_version") === VERSION) return;
+  ls.set("seen_version", VERSION);
+  $("newTitle").textContent = `Fără dramă v${VERSION} – ce e nou`;
+  $("newList").innerHTML = (WHATS_NEW[VERSION] || []).map(l => `<li>${l}</li>`).join("");
+  $("dlgNew").showModal();
+}
+
+/* ---------- pornire ---------- */
+async function init() {
+  $("splashVer").textContent = `v${VERSION} · by Ionuț Crețu`;
+  $("helpVer").textContent = `Fără dramă v${VERSION} · by Ionuț Crețu`;
+  txt.value = ls.get("text", EXAMPLE);
+  txt.addEventListener("input", () => schedule());
+  $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+  let sx = null;                                   // glisare pe previzualizare
+  cv.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+  cv.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); });
+  $("btnHl").onclick = toggleHighlight;
+  $("btnHl").addEventListener("mousedown", e => e.preventDefault());     // nu pierde selecția
+  $("btnHl").addEventListener("touchstart", e => { e.preventDefault(); toggleHighlight(); }, { passive: false });
+  txt.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") { e.preventDefault(); toggleHighlight(); } });
+  $("btnClear").onclick = () => { txt.value = ""; schedule(0); };
+  $("btnPaste").onclick = async () => {
+    try { const t = await navigator.clipboard.readText(); if (t) { txt.value = t; cur = 0; schedule(0); } }
+    catch { txt.focus(); status("Ține apăsat în căsuța de text → Lipește."); }
+  };
+  $("btnSave").onclick = save;
+  $("btnHelp").onclick = () => $("dlgHelp").showModal();
+  $("btnSettings").onclick = () => { $("setInfo").textContent = ""; $("dlgSet").showModal(); };
+  $("fBg").onchange = e => setFile("bg", e.target.files[0], false);
+  for (const k of ["regular", "bold", "italic"])
+    $("f" + k[0].toUpperCase() + k.slice(1)).onchange = e => setFile("font_" + k, e.target.files[0], true);
+  $("btnReset").onclick = async () => {
+    for (const k of ["bg", "font_regular", "font_bold", "font_italic"]) await DB.del(k);
+    await loadFonts(); await loadBg(); preview(); $("setInfo").textContent = "Revenit la foaia arsă și EB Garamond.";
+  };
+
+  await Promise.all([loadFonts(), loadBg()]);
+  preview();
+  setTimeout(() => { $("splash").style.opacity = 0; setTimeout(() => { $("splash").remove(); whatsNew(); }, 400); }, 900);
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+init();

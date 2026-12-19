@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fără dramă</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fără dramă">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1e1610">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  @font-face { font-family: FDRegular; src: url(assets/fonts/EBGaramond-Regular.woff2) format("woff2"); }
+  @font-face { font-family: FDBold;    src: url(assets/fonts/EBGaramond-Bold.woff2) format("woff2"); }
+  @font-face { font-family: FDItalic;  src: url(assets/fonts/EBGaramond-Italic.woff2) format("woff2"); }
+  :root { --parch:#efe3cc; --dark:#2b1a10; --accent:#8b3a1e; --soft:#7a5a40; --night:#1e1610; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; background:var(--night); color:var(--dark); font-family:-apple-system, system-ui, sans-serif; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 12px; display:grid; gap:12px; }
+  @media (min-width: 900px) { .wrap { grid-template-columns: 1fr 1fr; align-items:start; } header, .save { grid-column: 1 / -1; } }
+  header { display:flex; align-items:center; gap:10px; color:var(--parch); }
+  header img { width:40px; height:40px; }
+  header h1 { font: italic 28px FDItalic, Georgia, serif; margin:0; flex:1; color:#f0e2c4; }
+  header button { background:transparent; color:var(--parch); border:1px solid #5a4636; }
+  .card { background:var(--parch); border-radius:14px; padding:12px; }
+  textarea { width:100%; min-height:38vh; border:0; border-radius:10px; padding:12px; background:#fffaf0; color:var(--dark);
+             font: 16px/1.45 ui-monospace, Menlo, Consolas, monospace; resize:vertical; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  button { font: 600 15px -apple-system, system-ui, sans-serif; padding:10px 14px; border-radius:10px; border:1px solid #c9b394;
+           background:#f7eedd; color:var(--dark); cursor:pointer; }
+  button:active { transform: scale(.97); }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .hint { font: 13px ui-monospace, Menlo, monospace; color:var(--soft); margin-top:6px; }
+  .preview { background:#140e0a; border-radius:14px; padding:10px; text-align:center; }
+  .preview canvas { width:100%; max-width:440px; aspect-ratio:2/3; height:auto; border-radius:6px; display:block; margin:0 auto; }
+  .nav { display:flex; align-items:center; justify-content:space-between; margin-top:8px; color:var(--parch); font-weight:600; }
+  .save button { width:100%; font-size:17px; padding:14px; }
+  .status { color:var(--parch); font-size:14px; text-align:center; min-height:20px; }
+  .gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .gallery img { width:100%; border-radius:4px; }
+  dialog { border:0; border-radius:16px; background:var(--parch); color:var(--dark); max-width:520px; width:92vw; padding:18px; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  dialog h2 { font: bold 22px FDBold, Georgia, serif; margin:0 0 8px; }
+  dialog li { margin:4px 0; }
+  .set { display:grid; gap:10px; }
+  .set label { font-weight:600; font-size:14px; display:grid; gap:4px; }
+  #splash { position:fixed; inset:0; background:var(--night); display:flex; flex-direction:column; align-items:center; justify-content:center;
+            gap:14px; z-index:9; transition: opacity .4s; color:var(--parch); }
+  #splash img { width:150px; height:150px; }
+  #splash small { color:#a68b6f; }
+</style>
+</head>
+<body>
+<div id="splash"><img src="assets/icon-512.png" alt=""><small id="splashVer"></small></div>
+
+<div class="wrap">
+  <header>
+    <img src="assets/favicon.png" alt="">
+    <h1>Fără dramă!</h1>
+    <button id="btnHelp">Ajutor</button>
+    <button id="btnSettings">Setări</button>
+  </header>
+
+  <section class="card">
+    <textarea id="txt" spellcheck="false" placeholder="Lipește aici textul poveștii…"></textarea>
+    <div class="row">
+      <button id="btnPaste">Lipește</button>
+      <button id="btnHl">Evidențiază</button>
+      <button id="btnClear">Golește</button>
+    </div>
+    <div class="hint"># titlu · selectează + Evidențiază · --- slide nou · merge și 1. 2. 3.</div>
+  </section>
+
+  <section class="preview">
+    <canvas id="cv" width="1440" height="2160"></canvas>
+    <div class="nav"><button id="prev">◀</button><span id="navLbl">–</span><button id="next">▶</button></div>
+  </section>
+
+  <section class="save">
+    <button class="primary" id="btnSave">Salvează slide-urile în Poze</button>
+    <div class="status" id="status"></div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+</div>
+
+<dialog id="dlgNew"><h2 id="newTitle"></h2><ul id="newList"></ul><div class="row" style="justify-content:flex-end"><button onclick="this.closest('dialog').close()">Am înțeles</button></div></dialog>
+
+<dialog id="dlgHelp"><h2>Ajutor</h2>
+  <ol>
+    <li>Lipește textul poveștii (butonul <b>Lipește</b>).</li>
+    <li>Verifică slide-urile cu ◀ ▶.</li>
+    <li>Ca să colorezi cuvinte: selectează-le și apasă <b>Evidențiază</b>. Apăsat din nou, scoate culoarea.</li>
+    <li>Apasă <b>Salvează slide-urile în Poze</b>, apoi <b>Salvează imaginile</b>.</li>
+  </ol>
+  <p><b>Format:</b> <code># Titlu</code>, <code>**cuvânt**</code> colorat, <code>---</code> slide nou. Merge și textul numerotat (<code>1. Titlu Text…</code>).</p>
+  <p>Header-ul, numărul, „glisează →” și „Fără dramă.” se pun automat.</p>
+  <p style="color:#7a5a40;font-size:13px" id="helpVer"></p>
+  <div class="row" style="justify-content:flex-end"><button onclick="this.closest('dialog').close()">Închide</button></div>
+</dialog>
+
+<dialog id="dlgSet"><h2>Setări</h2>
+  <div class="set">
+    <label>Fundal (imagine)<input type="file" id="fBg" accept="image/*"></label>
+    <label>Font text (.ttf/.otf/.woff2)<input type="file" id="fRegular" accept=".ttf,.otf,.woff,.woff2"></label>
+    <label>Font titlu (bold)<input type="file" id="fBold" accept=".ttf,.otf,.woff,.woff2"></label>
+    <label>Font header / subsol (italic)<input type="file" id="fItalic" accept=".ttf,.otf,.woff,.woff2"></label>
+    <div class="hint">Fontul ales trebuie să aibă diacritice românești (ă, â, î, ș, ț).</div>
+    <div class="hint" id="setInfo"></div>
+  </div>
+  <div class="row" style="justify-content:space-between">
+    <button id="btnReset">Revino la implicit</button>
+    <button onclick="this.closest('dialog').close()">Gata</button>
+  </div>
+</dialog>
+
+<script src="render.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# Fără dramă (iPhone) – Ghid de utilizare
+*v1.0 · by Ionuț Crețu*
+
+## Instalare (o singură dată)
+1. Deschide în **Safari**: `https://urs-maro.github.io/fara-drama-web`
+2. Apasă butonul **Partajează** (pătratul cu săgeata).
+3. Alege **Adaugă pe ecranul principal** → **Adaugă**.
+4. Pe ecran apare pictograma rotundă **Fără dramă**. De acum o deschizi de acolo.
+
+## Pașii
+1. Copiază textul poveștii și apasă **Lipește** (sau ține apăsat în căsuță → Lipește).
+2. Verifică slide-urile cu **◀ ▶**.
+3. Opțional: selectează cuvinte și apasă **Evidențiază** ca să iasă roșu-maronii.
+4. Apasă **Salvează slide-urile în Poze** → **Salvează imaginile**. Toate slide-urile ajung în galerie.
+
+## Formatul textului
+```
+# Titlul primului slide
+Textul slide-ului. Cuvintele **importante** ies colorate.
+---
+# Titlul slide-ului 2
+Textul...
+```
+Merge și textul numerotat: `1. Titlu Text…`, `2. …`. Fiecare număr devine un slide.
+Header-ul, numărul, „glisează →” și „Fără dramă.” se pun automat.
+
+## Setări
+- **Fundal**: alegi altă imagine din Poze.
+- **Fonturi**: alegi fișiere .ttf/.otf din Fișiere. Trebuie să aibă ă, â, î, ș, ț.
+- **Revino la implicit**: foaia arsă și EB Garamond.
+
+## Probleme frecvente
+- **Nu apare „Salvează imaginile”**: ține apăsat pe imaginile apărute sub buton → Salvează în Poze.
+- **Textul iese prea mic**: slide-ul are prea mult text; împarte-l cu `---`.
