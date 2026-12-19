@@ -1,5 +1,5 @@
 # Fără dramă (iPhone) – Ghid de utilizare
-*v1.0 · by Ionuț Crețu*
+*v1.1 · by Ionuț Crețu*
 
 ## Instalare (o singură dată)
 1. Deschide în **Safari**: `https://urs-maro.github.io/fara-drama-web`
@@ -21,7 +21,7 @@ Textul slide-ului. Cuvintele **importante** ies colorate.
 # Titlul slide-ului 2
 Textul...
 ```
-Merge și textul numerotat: `1. Titlu Text…`, `2. …`. Fiecare număr devine un slide.
+Merge și textul numerotat: `1. Titlu Text…`, `2 — Titlu`, `1 (hook)`, `8 (final)`. Fiecare număr devine un slide.
 Header-ul, numărul, „glisează →” și „Fără dramă.” se pun automat.
 
 ## Setări

@@ -1,5 +1,11 @@
 # Fără dramă (iPhone) – Istoric versiuni
 
+## v1.1 — 20 decembrie 2026
+- **Corectat:** textul numerotat cu liniuță lungă (`2 — Cearta`) sau cu etichetă (`1 (hook)`, `8 (final)`) ieșea pe un singur slide.
+- Formate noi: `1 — Titlu`, `1 - Titlu`, `1 (hook)`, numărul singur pe rând; la cele cu paranteză, primul rând de sub număr devine titlul.
+- Un „Fără dramă.” scris la finalul textului nu mai apare de două ori pe ultimul slide.
+- Aceleași reguli ca aplicația de Windows v1.5.
+
 ## v1.0 — 19 decembrie 2026
 **Prima versiune pentru iPhone (aplicație web).**
 

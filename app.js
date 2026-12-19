@@ -1,8 +1,13 @@
 /* Fără dramă – aplicația web (iPhone). by Ionuț Crețu */
 "use strict";
 
-const VERSION = "1.0";
+const VERSION = "1.1";
 const WHATS_NEW = {
+  "1.1": [
+    "Recunoaște și numerotarea „2 — Titlu”, „1 (hook)”, „8 (final)” sau numărul singur pe rând.",
+    "La „1 (hook)” / „8 (final)”, primul rând de sub număr devine titlul.",
+    "„Fără dramă.” scris la final nu mai apare de două ori pe ultimul slide.",
+  ],
   "1.0": [
     "Prima versiune pentru iPhone.",
     "Lipești textul și vezi slide-urile pe loc, la fel ca în aplicația de Windows.",

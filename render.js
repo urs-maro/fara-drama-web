@@ -10,7 +10,10 @@ const HEADER_TEXT = "Fără dramă!", FOOTER_NEXT = "glisează →", FOOTER_LAST
 const FAM = { regular: "FDRegular", bold: "FDBold", italic: "FDItalic" };
 
 /* ---------- parsare text ---------- */
-const NUM_RE = /^\s*(?:slide\s*)?\d{1,2}\s*[.):\-–]\s*/i;
+// 1. / 1) / 1: / 1 — Titlu / 1 - Titlu / 1 (hook) / 1 singur pe rând / Slide 1: ...
+const NUM_RE = /^\s*(?:slide\s*)?\d{1,2}(?:\s*[.):]|\s+[—–-]|\s*(?=\(|$))\s*/i;
+const LABEL_RE = /^\(.*\)$/;
+const END_RE = /\s*Fără\s+dram[ăa]\s*[.!]?\s*$/i;
 const SEP_RE = /^\s*---+\s*$/m;
 
 function isUpper(c) { return !!c && c.toUpperCase() === c && c.toLowerCase() !== c; }
@@ -54,8 +57,14 @@ function parseDeck(text) {
     const s = { title: "", body: [] };
     let para = [];
     if (numbered && !lines[0].trimStart().startsWith("#")) {
-      const first = lines[0].trim(), rest = lines.slice(1);
-      if (rest.some(l => l.trim()) && first.split(/\s+/).length <= 10 && !/[.!?”]$/.test(first)) {
+      let first = lines[0].trim(); const rest = lines.slice(1);
+      if (!first || LABEL_RE.test(first)) {          // „1 (hook)” sau doar numărul
+        while (rest.length && !rest[0].trim()) rest.shift();
+        if (rest.length > 1 && rest[0].trim().split(/\s+/).length <= 15) s.title = rest.shift().trim().replace(/^[*\s]+|[*\s]+$/g, "");
+        first = null;
+      }
+      if (first === null) { /* titlul e deja ales */ }
+      else if (rest.some(l => l.trim()) && first.split(/\s+/).length <= 10 && !/[.!?”]$/.test(first)) {
         s.title = first.replace(/^[*\s]+|[*\s]+$/g, "");
       } else {
         const [t, b] = splitTitle(first); s.title = t; if (b) para.push(b);
@@ -70,6 +79,12 @@ function parseDeck(text) {
     }
     if (para.length) s.body.push(para.join(" "));
     slides.push(s);
+  }
+  // „Fără dramă.” de la final îl pune aplicația singură – nu-l dubla
+  const last = slides[slides.length - 1];
+  if (last && last.body.length) {
+    const b = last.body[last.body.length - 1], c = b.replace(END_RE, "").trim();
+    if (c !== b.trim()) { if (c) last.body[last.body.length - 1] = c; else last.body.pop(); }
   }
   return slides;
 }
