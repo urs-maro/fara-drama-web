@@ -1,5 +1,8 @@
 # Fără dramă (iPhone) – Istoric versiuni
 
+## v1.4 — 21 decembrie 2026
+- **Corectat:** după apăsarea pe „Evidențiază”, căsuța de text sărea la început. Acum se modifică doar cuvintele selectate și rămâi exact unde erai, cu selecția păstrată.
+
 ## v1.3 — 20 decembrie 2026
 - **Corectat:** aplicația putea rămâne blocată pe logo la pornire, mai ales după o actualizare. Cauza: pe iPhone, memoria internă a paginii (IndexedDB) uneori nu răspunde la prima deschidere.
 - Memoria are acum o limită de timp de 1,5 secunde; dacă nu răspunde, aplicația pornește cu fundalul și fonturile implicite.

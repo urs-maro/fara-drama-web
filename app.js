@@ -1,8 +1,11 @@
 /* Fără dramă – aplicația web (iPhone). by Ionuț Crețu */
 "use strict";
 
-const VERSION = "1.3";
+const VERSION = "1.4";
 const WHATS_NEW = {
+  "1.4": [
+    "Corectat: după „Evidențiază”, textul nu mai sare la început – rămâi unde erai.",
+  ],
   "1.3": [
     "Corectat: aplicația putea rămâne blocată pe logo la pornire.",
     "Pornește mereu, chiar dacă memoria telefonului răspunde greu.",
@@ -112,18 +115,24 @@ function toggleHighlight() {
   while (a < b && /\s/.test(v[a])) a++;
   while (b > a && /\s/.test(v[b - 1])) b--;
   if (a === b) return;
-  let sel = v.slice(a, b), out, na, nb;
+  // înlocuim DOAR bucata selectată, ca textul să nu sară la început
+  let sel = v.slice(a, b), ra = a, rb = b, rep, na, nb;
   if (sel.length > 4 && sel.startsWith("**") && sel.endsWith("**")) {
-    out = v.slice(0, a) + sel.slice(2, -2) + v.slice(b); na = a; nb = b - 4;
+    rep = sel.slice(2, -2); na = a; nb = b - 4;
   } else if (v.slice(a - 2, a) === "**" && v.slice(b, b + 2) === "**") {
-    out = v.slice(0, a - 2) + sel + v.slice(b + 2); na = a - 2; nb = b - 2;
+    ra = a - 2; rb = b + 2; rep = sel; na = a - 2; nb = b - 2;
   } else {
-    out = v.slice(0, a) + "**" + sel + "**" + v.slice(b); na = a; nb = b + 4;
+    rep = "**" + sel + "**"; na = a; nb = b + 4;
   }
-  txt.focus();
-  txt.setSelectionRange(0, v.length);
-  if (!document.execCommand || !document.execCommand("insertText", false, out)) txt.value = out;  // păstrează Undo unde se poate
+  const keepTop = txt.scrollTop, keepX = window.scrollX, keepY = window.scrollY;
+  try { txt.focus({ preventScroll: true }); } catch { txt.focus(); }
+  txt.setSelectionRange(ra, rb);
+  let ok = false;
+  try { ok = document.execCommand && document.execCommand("insertText", false, rep); } catch {}   // păstrează Undo
+  if (!ok || txt.value.slice(ra, ra + rep.length) !== rep) txt.setRangeText(rep, ra, rb, "end");
   txt.setSelectionRange(na, nb);
+  const restore = () => { txt.scrollTop = keepTop; window.scrollTo(keepX, keepY); };
+  restore(); requestAnimationFrame(restore); setTimeout(restore, 50);
   schedule(100);
 }
 
