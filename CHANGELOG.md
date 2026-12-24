@@ -1,5 +1,10 @@
 # Fără dramă (iPhone) – Istoric versiuni
 
+## v1.6 — 24 decembrie 2026
+- **Corectat:** pe iPhone (aplicația salvată pe ecran), „Actualizează acum” și ⟳ nu aduceau versiunea nouă. Cauza: GitHub Pages lasă telefonul să păstreze fișierele 10 minute, iar aplicația pornea din copia veche.
+- Pagina încarcă acum fișierele aplicației cu numărul versiunii în adresă, deci mereu pe cele noi.
+- Memoria offline întreabă mereu serverul dacă un fișier s-a schimbat; fără internet, aplicația merge în continuare din copia salvată.
+
 ## v1.5 — 24 decembrie 2026
 - **Nou:** prima propoziție din fiecare slide devine titlul, iar restul textului rămâne dedesubt, indiferent cum e scris textul.
 - Titlurile scurte fără punct (ex. „Cearta”) se ignoră; un titlu care e deja propoziție (ex. hook-ul) intră în text și se împarte la fel.

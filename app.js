@@ -1,8 +1,12 @@
 /* Fără dramă – aplicația web (iPhone). by Ionuț Crețu */
 "use strict";
 
-const VERSION = "1.5";
+const VERSION = "1.6";
 const WHATS_NEW = {
+  "1.6": [
+    "Corectat: „Actualizează acum” și ⟳ nu aduceau versiunea nouă pe iPhone (telefonul folosea fișierele vechi păstrate).",
+    "De acum aplicația cere mereu fișierele versiunii curente.",
+  ],
   "1.5": [
     "Prima propoziție din fiecare slide devine titlul, oricum ar fi scris textul.",
     "Titlurile scurte de tip „Cearta” se ignoră; hook-ul intră în text.",

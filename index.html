@@ -126,7 +126,16 @@
   </div>
 </dialog>
 
-<script src="render.js"></script>
-<script src="app.js"></script>
+<script>
+/* Încarcă mereu fișierele versiunii curente (ocolește memoria veche a telefonului). */
+(async () => {
+  let v = "offline";
+  try { const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" }); v = (await r.json()).version; } catch {}
+  for (const f of ["render.js", "app.js"]) {
+    await new Promise((res, rej) => { const s = document.createElement("script"); s.src = f + "?v=" + v;
+      s.onload = res; s.onerror = rej; document.body.appendChild(s); }).catch(() => {});
+  }
+})();
+</script>
 </body>
 </html>
