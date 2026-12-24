@@ -50,7 +50,7 @@ function blocks(text) {
 }
 
 // sfârșit de propoziție: . ! ? … (eventual urmate de ghilimele), apoi spațiu și literă mare / ghilimele
-const SENT_END = /([.!?…]+[”"»)]*)\s+(?=[„"«(*]*[A-ZĂÂÎȘȚ])/;
+const SENT_END = /([.!?…]+(?:[”"»)]|\*\*)*)\s+(?=[„"«(*]*[A-ZĂÂÎȘȚ])/;
 const TERMINAL = /[.!?…][”"»)*]*$/;
 
 function firstSentenceTitle(s) {

@@ -1,5 +1,9 @@
 # Fără dramă (iPhone) – Istoric versiuni
 
+## v1.7 — 24 decembrie 2026
+- **Corectat:** dacă evidențierea cuprindea și semnul de la sfârșitul propoziției (ex. `**Azi e Ignatul.**`), titlul se lungea peste tot textul slide-ului.
+- Cuvintele marcate cu `** **` se colorează și în titlu. Aceleași reguli ca aplicația de Windows v1.7.
+
 ## v1.6 — 24 decembrie 2026
 - **Corectat:** pe iPhone (aplicația salvată pe ecran), „Actualizează acum” și ⟳ nu aduceau versiunea nouă. Cauza: GitHub Pages lasă telefonul să păstreze fișierele 10 minute, iar aplicația pornea din copia veche.
 - Pagina încarcă acum fișierele aplicației cu numărul versiunii în adresă, deci mereu pe cele noi.

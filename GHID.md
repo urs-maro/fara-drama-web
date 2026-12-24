@@ -1,5 +1,5 @@
 # Fără dramă (iPhone) – Ghid de utilizare
-*v1.6 · by Ionuț Crețu*
+*v1.7 · by Ionuț Crețu*
 
 ## Instalare (o singură dată)
 1. Deschide în **Safari**: `https://urs-maro.github.io/fara-drama-web`
@@ -14,7 +14,7 @@
 4. Apasă **Salvează slide-urile în Poze** → **Salvează imaginile**. Toate slide-urile ajung în galerie.
 
 ## Titlul slide-ului
-Prima propoziție din fiecare slide devine automat titlul, iar restul rămâne sub el. Titlurile scurte fără punct (ex. „Cearta”) se ignoră.
+Prima propoziție din fiecare slide devine automat titlul, iar restul rămâne sub el. Cuvintele evidențiate cu `** **` ies colorate și în titlu. Titlurile scurte fără punct (ex. „Cearta”) se ignoră.
 Dacă vrei titlurile tale, oprește din **Setări** opțiunea „Titlul = prima propoziție”.
 
 ## Formatul textului

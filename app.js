@@ -1,8 +1,12 @@
 /* Fără dramă – aplicația web (iPhone). by Ionuț Crețu */
 "use strict";
 
-const VERSION = "1.6";
+const VERSION = "1.7";
 const WHATS_NEW = {
+  "1.7": [
+    "Corectat: când evidențierea cuprindea și punctul (ex. **Azi e Ignatul.**), titlul se lungea peste tot textul.",
+    "Cuvintele marcate cu ** ** ies colorate și în titlu.",
+  ],
   "1.6": [
     "Corectat: „Actualizează acum” și ⟳ nu aduceau versiunea nouă pe iPhone (telefonul folosea fișierele vechi păstrate).",
     "De acum aplicația cere mereu fișierele versiunii curente.",
