@@ -1,5 +1,11 @@
 # Fără dramă (iPhone) – Istoric versiuni
 
+## v1.8 — 24 decembrie 2026
+- **Corectat:** titlurile scrise pe rândul lor fără punct la final (ex. „Taci cât **respiri de trei ori**”) erau aruncate, așa că textul acela dispărea.
+- Regula titlului, fără pierdere de text: un rând separat fără punct rămâne titlul exact cum e scris; un titlu care e propoziție intră în text și se împarte; altfel, titlul e prima propoziție.
+- Propoziția nu se mai taie în mijlocul unui citat.
+- Marcajele `** **` de la capetele titlului se păstrează (culoarea rămâne). Aceleași reguli ca aplicația de Windows v1.8.
+
 ## v1.7 — 24 decembrie 2026
 - **Corectat:** dacă evidențierea cuprindea și semnul de la sfârșitul propoziției (ex. `**Azi e Ignatul.**`), titlul se lungea peste tot textul slide-ului.
 - Cuvintele marcate cu `** **` se colorează și în titlu. Aceleași reguli ca aplicația de Windows v1.7.

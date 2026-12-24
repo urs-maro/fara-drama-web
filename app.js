@@ -1,8 +1,14 @@
 /* Fără dramă – aplicația web (iPhone). by Ionuț Crețu */
 "use strict";
 
-const VERSION = "1.7";
+const VERSION = "1.8";
 const WHATS_NEW = {
+  "1.8": [
+    "Corectat: titlurile fără punct la final (ex. „Taci cât respiri de trei ori”) dispăreau. Acum nu se mai pierde text.",
+    "Un rând separat fără punct rămâne titlul; altfel titlul e prima propoziție.",
+    "Propoziția nu se mai taie în mijlocul unui citat.",
+    "Culorile ** ** din titlu se păstrează.",
+  ],
   "1.7": [
     "Corectat: când evidențierea cuprindea și punctul (ex. **Azi e Ignatul.**), titlul se lungea peste tot textul.",
     "Cuvintele marcate cu ** ** ies colorate și în titlu.",

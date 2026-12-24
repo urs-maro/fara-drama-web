@@ -18,6 +18,12 @@ const SEP_RE = /^\s*---+\s*$/m;
 
 function isUpper(c) { return !!c && c.toUpperCase() === c && c.toLowerCase() !== c; }
 
+function cleanTitle(t) {            // păstrează ** pentru culoare; scoate doar marcaje fără pereche
+  t = t.trim();
+  if ((t.match(/\*\*/g) || []).length % 2) t = t.startsWith("**") ? t.slice(2) : (t.endsWith("**") ? t.slice(0, -2) : t + "**");
+  return t.trim();
+}
+
 function splitTitle(line) {
   const t = line.trim();
   let m = t.match(/^\*\*(.+?)\*\*\s*[:\-–—]?\s*(.*)$/);
@@ -53,17 +59,34 @@ function blocks(text) {
 const SENT_END = /([.!?…]+(?:[”"»)]|\*\*)*)\s+(?=[„"«(*]*[A-ZĂÂÎȘȚ])/;
 const TERMINAL = /[.!?…][”"»)*]*$/;
 
-function firstSentenceTitle(s) {
-  let paras = s.body.slice();
-  if (s.title && TERMINAL.test(s.title.trim())) paras = [s.title.trim() + (paras.length ? " " + paras[0] : ""), ...paras.slice(1)];
-  if (!paras.length) return s;
-  const first = paras[0], m = SENT_END.exec(first);
-  let title = m ? first.slice(0, m.index + m[1].length) : first;
-  let rest = m ? first.slice(m.index + m[0].length) : "";
+function fixMarks(title, rest) {
   if ((title.match(/\*\*/g) || []).length % 2) { title += "**"; rest = "**" + rest; }   // nu tăia o evidențiere în două
-  s.title = title.trim();
-  const r = rest.trim();
-  s.body = (r && r !== "****" ? [r] : []).concat(paras.slice(1));
+  return [title.trim(), rest.trim()];
+}
+
+/* Titlul = prima propoziție. Nu se pierde niciodată text:
+   - titlu fără punct la final (rând separat) rămâne titlu, exact cum e scris;
+   - titlu care e propoziție (ex. hook-ul) intră în text și se împarte la prima propoziție;
+   - primul rând de text fără punct devine titlu (sfârșitul de rând încheie propoziția). */
+function firstSentenceTitle(s) {
+  if (s.title && !TERMINAL.test(s.title.trim())) return s;
+  let paras = s.body.slice();
+  const setBody = (rest, more) => { s.body = (rest && rest !== "****" ? [rest] : []).concat(more); };
+  if (s.title) paras = [s.title.trim() + (paras.length ? " " + paras[0] : ""), ...paras.slice(1)];
+  else if (s.firstLine && !TERMINAL.test(s.firstLine) && paras.length && paras[0].startsWith(s.firstLine) && paras[0].length > s.firstLine.length) {
+    const [t, rest] = fixMarks(s.firstLine, paras[0].slice(s.firstLine.length));
+    s.title = t; setBody(rest, paras.slice(1)); return s;
+  }
+  if (!paras.length) return s;
+  const first = paras[0], re = new RegExp(SENT_END.source, "g");
+  let cut = null, m;
+  while ((m = re.exec(first))) {
+    const head = first.slice(0, m.index + m[1].length);
+    if ((head.match(/„/g) || []).length <= (head.match(/”/g) || []).length) { cut = m; break; }   // nu tăia într-un citat
+  }
+  const [title, rest] = fixMarks(cut ? first.slice(0, cut.index + cut[1].length) : first,
+                                 cut ? first.slice(cut.index + cut[0].length) : "");
+  s.title = title; setBody(rest, paras.slice(1));
   return s;
 }
 
@@ -72,18 +95,18 @@ function parseDeck(text, firstSentence = true) {
   for (const [block, numbered] of blocks(text)) {
     let lines = block.trim().split("\n").map(l => l.replace(/\s+$/, ""));
     if (!lines.some(l => l.trim())) continue;
-    const s = { title: "", body: [] };
+    const s = { title: "", body: [], firstLine: "" };
     let para = [];
     if (numbered && !lines[0].trimStart().startsWith("#")) {
       let first = lines[0].trim(); const rest = lines.slice(1);
       if (!first || LABEL_RE.test(first)) {          // „1 (hook)” sau doar numărul
         while (rest.length && !rest[0].trim()) rest.shift();
-        if (rest.length > 1 && rest[0].trim().split(/\s+/).length <= 15) s.title = rest.shift().trim().replace(/^[*\s]+|[*\s]+$/g, "");
+        if (rest.length > 1 && rest[0].trim().split(/\s+/).length <= 15) s.title = cleanTitle(rest.shift());
         first = null;
       }
       if (first === null) { /* titlul e deja ales */ }
       else if (rest.some(l => l.trim()) && first.split(/\s+/).length <= 10 && !/[.!?”]$/.test(first)) {
-        s.title = first.replace(/^[*\s]+|[*\s]+$/g, "");
+        s.title = cleanTitle(first);
       } else {
         const [t, b] = splitTitle(first); s.title = t; if (b) para.push(b);
       }
@@ -93,7 +116,7 @@ function parseDeck(text, firstSentence = true) {
       const st = l.trim();
       if (st.startsWith("#") && !s.title) s.title = st.replace(/^#+/, "").trim();
       else if (!st) { if (para.length) { s.body.push(para.join(" ")); para = []; } }
-      else para.push(st);
+      else { if (!para.length && !s.body.length && !s.firstLine) s.firstLine = st; para.push(st); }
     }
     if (para.length) s.body.push(para.join(" "));
     slides.push(s);
