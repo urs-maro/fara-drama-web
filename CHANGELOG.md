@@ -1,5 +1,11 @@
 # Fără dramă (iPhone) – Istoric versiuni
 
+## v1.5 — 24 decembrie 2026
+- **Nou:** prima propoziție din fiecare slide devine titlul, iar restul textului rămâne dedesubt, indiferent cum e scris textul.
+- Titlurile scurte fără punct (ex. „Cearta”) se ignoră; un titlu care e deja propoziție (ex. hook-ul) intră în text și se împarte la fel.
+- Setare nouă în **Setări**: „Titlul = prima propoziție” (pornită din oficiu).
+- Aceleași reguli ca aplicația de Windows v1.6.
+
 ## v1.4 — 21 decembrie 2026
 - **Corectat:** după apăsarea pe „Evidențiază”, căsuța de text sărea la început. Acum se modifică doar cuvintele selectate și rămâi exact unde erai, cu selecția păstrată.
 

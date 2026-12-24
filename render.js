@@ -49,7 +49,25 @@ function blocks(text) {
   return [[text, false]];
 }
 
-function parseDeck(text) {
+// sfârșit de propoziție: . ! ? … (eventual urmate de ghilimele), apoi spațiu și literă mare / ghilimele
+const SENT_END = /([.!?…]+[”"»)]*)\s+(?=[„"«(*]*[A-ZĂÂÎȘȚ])/;
+const TERMINAL = /[.!?…][”"»)*]*$/;
+
+function firstSentenceTitle(s) {
+  let paras = s.body.slice();
+  if (s.title && TERMINAL.test(s.title.trim())) paras = [s.title.trim() + (paras.length ? " " + paras[0] : ""), ...paras.slice(1)];
+  if (!paras.length) return s;
+  const first = paras[0], m = SENT_END.exec(first);
+  let title = m ? first.slice(0, m.index + m[1].length) : first;
+  let rest = m ? first.slice(m.index + m[0].length) : "";
+  if ((title.match(/\*\*/g) || []).length % 2) { title += "**"; rest = "**" + rest; }   // nu tăia o evidențiere în două
+  s.title = title.trim();
+  const r = rest.trim();
+  s.body = (r && r !== "****" ? [r] : []).concat(paras.slice(1));
+  return s;
+}
+
+function parseDeck(text, firstSentence = true) {
   const slides = [];
   for (const [block, numbered] of blocks(text)) {
     let lines = block.trim().split("\n").map(l => l.replace(/\s+$/, ""));
@@ -80,6 +98,7 @@ function parseDeck(text) {
     if (para.length) s.body.push(para.join(" "));
     slides.push(s);
   }
+  if (firstSentence) slides.forEach(firstSentenceTitle);
   // „Fără dramă.” de la final îl pune aplicația singură – nu-l dubla
   const last = slides[slides.length - 1];
   if (last && last.body.length) {

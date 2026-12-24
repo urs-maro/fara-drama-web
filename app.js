@@ -1,8 +1,13 @@
 /* Fără dramă – aplicația web (iPhone). by Ionuț Crețu */
 "use strict";
 
-const VERSION = "1.4";
+const VERSION = "1.5";
 const WHATS_NEW = {
+  "1.5": [
+    "Prima propoziție din fiecare slide devine titlul, oricum ar fi scris textul.",
+    "Titlurile scurte de tip „Cearta” se ignoră; hook-ul intră în text.",
+    "Se poate opri din Setări („Titlul = prima propoziție”).",
+  ],
   "1.4": [
     "Corectat: după „Evidențiază”, textul nu mai sare la început – rămâi unde erai.",
   ],
@@ -89,11 +94,13 @@ async function loadBg() {
   catch { bgImg = await loadImg("assets/bg_template.png").catch(() => null); }
 }
 
+function firstSentence() { return ls.get("first_sentence", "1") === "1"; }
+
 /* ---------- previzualizare ---------- */
 function schedule(ms = 300) { clearTimeout(timer); timer = setTimeout(preview, ms); ls.set("text", txt.value); }
 
 function preview() {
-  slides = parseDeck(txt.value);
+  slides = parseDeck(txt.value, firstSentence());
   if (!slides.length || !bgImg) {
     const c = cv.getContext("2d"); c.fillStyle = "#140e0a"; c.fillRect(0, 0, cv.width, cv.height);
     $("navLbl").textContent = "–"; return;
@@ -152,7 +159,7 @@ async function renderAll() {
 }
 
 async function save() {
-  slides = parseDeck(txt.value);
+  slides = parseDeck(txt.value, firstSentence());
   if (!slides.length) { status("Lipește întâi textul poveștii."); return; }
   $("btnSave").disabled = true;
   try {
@@ -250,6 +257,8 @@ async function init() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(false); });
   $("btnHelp").onclick = () => $("dlgHelp").showModal();
   $("btnSettings").onclick = () => { $("setInfo").textContent = ""; $("dlgSet").showModal(); };
+  $("chkFirst").checked = firstSentence();
+  $("chkFirst").onchange = e => { ls.set("first_sentence", e.target.checked ? "1" : "0"); preview(); };
   $("fBg").onchange = e => setFile("bg", e.target.files[0], false);
   for (const k of ["regular", "bold", "italic"])
     $("f" + k[0].toUpperCase() + k.slice(1)).onchange = e => setFile("font_" + k, e.target.files[0], true);
