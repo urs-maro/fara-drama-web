@@ -1,8 +1,13 @@
 /* Fără dramă – aplicația web (iPhone). by Ionuț Crețu */
 "use strict";
 
-const VERSION = "1.8";
+const VERSION = "1.9";
 const WHATS_NEW = {
+  "1.9": [
+    "Două slidere noi sub slide: mărimea titlului și mărimea textului.",
+    "Valorile alese se țin minte și rămân implicite data viitoare; „Implicit” le readuce.",
+    "Textul pornește acum cu 15% mai mare (titlul rămâne la fel).",
+  ],
   "1.8": [
     "Corectat: titlurile fără punct la final (ex. „Taci cât respiri de trei ori”) dispăreau. Acum nu se mai pierde text.",
     "Un rând separat fără punct rămâne titlul; altfel titlul e prima propoziție.",
@@ -108,6 +113,9 @@ async function loadBg() {
   catch { bgImg = await loadImg("assets/bg_template.png").catch(() => null); }
 }
 
+function sizes() { return { t: +ls.get("title_pct", DEFAULT_TITLE_PCT), b: +ls.get("body_pct", DEFAULT_BODY_PCT) }; }
+function showSizes() { const s = sizes(); $("szT").value = s.t; $("szB").value = s.b; $("szTv").textContent = s.t + "%"; $("szBv").textContent = s.b + "%"; }
+
 function firstSentence() { return ls.get("first_sentence", "1") === "1"; }
 
 /* ---------- previzualizare ---------- */
@@ -120,7 +128,7 @@ function preview() {
     $("navLbl").textContent = "–"; return;
   }
   cur = Math.max(0, Math.min(cur, slides.length - 1));
-  renderSlide(cv, slides[cur], cur + 1, slides.length, bgImg);
+  renderSlide(cv, slides[cur], cur + 1, slides.length, bgImg, sizes().t, sizes().b);
   $("navLbl").textContent = `Slide ${cur + 1} din ${slides.length}`;
 }
 
@@ -164,7 +172,7 @@ async function renderAll() {
   const files = [], c = document.createElement("canvas");
   for (let i = 0; i < slides.length; i++) {
     status(`Generez slide-ul ${i + 1} din ${slides.length}…`);
-    renderSlide(c, slides[i], i + 1, slides.length, bgImg);
+    renderSlide(c, slides[i], i + 1, slides.length, bgImg, sizes().t, sizes().b);
     const blob = await new Promise(r => c.toBlob(r, "image/png"));
     files.push(new File([blob], `slide_${String(i + 1).padStart(2, "0")}.png`, { type: "image/png" }));
     await new Promise(r => setTimeout(r, 0));
@@ -251,6 +259,10 @@ async function init() {
   $("helpVer").textContent = `Fără dramă v${VERSION} · by Ionuț Crețu`;
   txt.value = ls.get("text", EXAMPLE);
   txt.addEventListener("input", () => schedule());
+  showSizes();
+  $("szT").oninput = e => { ls.set("title_pct", e.target.value); showSizes(); schedule(60); };
+  $("szB").oninput = e => { ls.set("body_pct", e.target.value); showSizes(); schedule(60); };
+  $("szReset").onclick = () => { ls.set("title_pct", DEFAULT_TITLE_PCT); ls.set("body_pct", DEFAULT_BODY_PCT); showSizes(); preview(); };
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   let sx = null;                                   // glisare pe previzualizare
   cv.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });

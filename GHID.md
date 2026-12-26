@@ -1,5 +1,5 @@
 # Fără dramă (iPhone) – Ghid de utilizare
-*v1.8 · by Ionuț Crețu*
+*v1.9 · by Ionuț Crețu*
 
 ## Instalare (o singură dată)
 1. Deschide în **Safari**: `https://urs-maro.github.io/fara-drama-web`
@@ -32,6 +32,11 @@ Header-ul, numărul, „glisează →” și „Fără dramă.” se pun automat
 - Apasă **⟳** sus. Dacă e o versiune nouă, se instalează și pagina repornește; altfel îți spune că ai ultima versiune.
 - Când apare sus bara **„Versiune nouă disponibilă”**, apasă **Actualizează acum**.
 - Textul scris nu se pierde.
+
+## Mărimea literelor
+Sub slide sunt două slidere: **Titlu** și **Text**. Trage-le și vezi pe loc rezultatul.
+Ce alegi se ține minte pentru data viitoare. **Implicit** readuce valorile de start (titlu 100%, text 115%).
+Dacă textul nu încape pe slide, literele se micșorează singure cât e nevoie.
 
 ## Setări
 - **Fundal**: alegi altă imagine din Poze.

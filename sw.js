@@ -1,5 +1,5 @@
 /* Fără dramă – funcționează și offline. Schimbă CACHE la fiecare versiune nouă. */
-const CACHE = "fara-drama-v1.8";
+const CACHE = "fara-drama-v1.9";
 const FILES = ["./", "index.html", "app.js", "render.js", "manifest.webmanifest",
   "assets/bg_template.png", "assets/apple-touch-icon.png", "assets/favicon.png", "assets/icon-192.png", "assets/icon-512.png",
   "assets/fonts/EBGaramond-Regular.woff2", "assets/fonts/EBGaramond-Bold.woff2", "assets/fonts/EBGaramond-Italic.woff2"];

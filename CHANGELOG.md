@@ -1,5 +1,12 @@
 # Fără dramă (iPhone) – Istoric versiuni
 
+## v1.9 — 26 decembrie 2026
+- **Nou:** două slidere sub slide, **Titlu** și **Text**, pentru mărimea literelor (60–160%, din 5 în 5). Previzualizarea se schimbă pe loc.
+- Valorile alese se țin minte și rămân implicite la următoarea pornire; butonul **Implicit** le readuce la valorile de start.
+- Valori de start: titlul 100% (ca până acum), textul 115% (cu 15% mai mare decât înainte).
+- Dacă textul nu încape pe slide, literele se micșorează automat cât e nevoie, ca înainte.
+- Aceleași reguli ca aplicația de Windows v1.9.
+
 ## v1.8 — 24 decembrie 2026
 - **Corectat:** titlurile scrise pe rândul lor fără punct la final (ex. „Taci cât **respiri de trei ori**”) erau aruncate, așa că textul acela dispărea.
 - Regula titlului, fără pierdere de text: un rând separat fără punct rămâne titlul exact cum e scris; un titlu care e propoziție intră în text și se împarte; altfel, titlul e prima propoziție.

@@ -175,12 +175,15 @@ function layoutBlock(ctx, slide, ts, bs, maxW) {
   return [items, y];
 }
 
-function fitSizes(ctx, slide) {
+const DEFAULT_TITLE_PCT = 100;   // mărimea titlului, % din cea aprobată (92–106 px)
+const DEFAULT_BODY_PCT = 115;    // mărimea textului, % din cea aprobată (70–81 px) – implicit puțin mai mare
+
+function fitSizes(ctx, slide, titlePct = DEFAULT_TITLE_PCT, bodyPct = DEFAULT_BODY_PCT) {
   const maxW = W - LAYOUT.marginLeft - LAYOUT.marginRight;
   const avail = LAYOUT.textBottom - LAYOUT.textTop;
   const words = tokens(slide.title).length + slide.body.reduce((a, p) => a + tokens(p).length, 0);
   const t = words >= 45 ? 0 : (words <= 15 ? 1 : (45 - words) / 30);
-  let ts = Math.floor(92 + 14 * t), bs = Math.floor(70 + 11 * t);
+  let ts = Math.floor((92 + 14 * t) * titlePct / 100), bs = Math.floor((70 + 11 * t) * bodyPct / 100);
   for (;;) {
     const [items, h] = layoutBlock(ctx, slide, ts, bs, maxW);
     if (h <= avail || bs <= 40) return items;
@@ -193,7 +196,7 @@ function ascent(ctx) {
   return m.fontBoundingBoxAscent || parseFloat(ctx.font) * 1.007;
 }
 
-function renderSlide(canvas, slide, idx, total, bg) {
+function renderSlide(canvas, slide, idx, total, bg, titlePct = DEFAULT_TITLE_PCT, bodyPct = DEFAULT_BODY_PCT) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
   ctx.textBaseline = "alphabetic";
@@ -209,7 +212,7 @@ function renderSlide(canvas, slide, idx, total, bg) {
   ctx.beginPath(); ctx.moveTo(L, LAYOUT.headerLineY); ctx.lineTo(R, LAYOUT.headerLineY); ctx.stroke();
 
   const top = LAYOUT.textTop;
-  for (const it of fitSizes(ctx, slide)) {
+  for (const it of fitSizes(ctx, slide, titlePct, bodyPct)) {
     if (it.rule) {
       ctx.strokeStyle = COLORS.accent; ctx.lineWidth = 6;
       ctx.beginPath(); ctx.moveTo(L, top + it.y); ctx.lineTo(L + 150, top + it.y); ctx.stroke();

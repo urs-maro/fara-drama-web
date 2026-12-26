@@ -38,6 +38,11 @@
   .preview { background:#140e0a; border-radius:14px; padding:10px; text-align:center; }
   .preview canvas { width:100%; max-width:440px; aspect-ratio:2/3; height:auto; border-radius:6px; display:block; margin:0 auto; }
   .nav { display:flex; align-items:center; justify-content:space-between; margin-top:8px; color:var(--parch); font-weight:600; }
+  .sizes { display:grid; grid-template-columns:1fr auto; gap:6px 10px; margin-top:10px; color:var(--parch); align-items:center; }
+  .sizes label { display:grid; grid-template-columns:44px 1fr 48px; align-items:center; gap:8px; font-weight:600; font-size:15px; grid-column:1; }
+  .sizes input[type=range] { width:100%; height:28px; accent-color:var(--accent); }
+  .sizes span { text-align:right; font-variant-numeric:tabular-nums; }
+  .sizes button { grid-column:2; grid-row:1 / span 2; }
   .save button { width:100%; font-size:17px; padding:14px; }
   .status { color:var(--parch); font-size:14px; text-align:center; min-height:20px; }
   .gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
@@ -85,6 +90,11 @@
   <section class="preview">
     <canvas id="cv" width="1440" height="2160"></canvas>
     <div class="nav"><button id="prev">◀</button><span id="navLbl">–</span><button id="next">▶</button></div>
+    <div class="sizes">
+      <label>Titlu <input type="range" id="szT" min="60" max="160" step="5"> <span id="szTv"></span></label>
+      <label>Text <input type="range" id="szB" min="60" max="160" step="5"> <span id="szBv"></span></label>
+      <button id="szReset">Implicit</button>
+    </div>
   </section>
 
   <section class="save">
