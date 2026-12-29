@@ -1,5 +1,5 @@
 # Fără dramă (iPhone) – Ghid de utilizare
-*v1.9 · by Ionuț Crețu*
+*v1.10 · by Ionuț Crețu*
 
 ## Instalare (o singură dată)
 1. Deschide în **Safari**: `https://urs-maro.github.io/fara-drama-web`
@@ -35,8 +35,13 @@ Header-ul, numărul, „glisează →” și „Fără dramă.” se pun automat
 
 ## Mărimea literelor
 Sub slide sunt două slidere: **Titlu** și **Text**. Trage-le și vezi pe loc rezultatul.
-Ce alegi se ține minte pentru data viitoare. **Implicit** readuce valorile de start (titlu 100%, text 115%).
+Ce alegi se ține minte pentru data viitoare. **Implicit** readuce valorile de start (titlu 100%, text 115%, foaia 82%).
 Dacă textul nu încape pe slide, literele se micșorează singure cât e nevoie.
+
+## Foaia (fundalul)
+Sliderul **Foaia** strânge foaia pe verticală, ca marginea arsă de jos să se vadă în TikTok (jos, imaginea e acoperită de descriere).
+100% = foaia întreagă; 82% = valoarea de start; cel mai mic e 80%, ca marginea să nu treacă peste „glisează”.
+Ce alegi se ține minte. **Implicit** readuce Titlu, Text și Foaia la valorile de start.
 
 ## Setări
 - **Fundal**: alegi altă imagine din Poze.

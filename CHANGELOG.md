@@ -1,5 +1,13 @@
 # Fără dramă (iPhone) – Istoric versiuni
 
+## v1.10 — 29 decembrie 2026
+- **Nou:** slider **Foaia** sub slide (80–100%): strânge foaia pe verticală, ca marginea arsă de jos să urce în zona care se vede în TikTok (jos imaginea e acoperită de descriere).
+- Marginea de sus a foii, header-ul, textul și „glisează” rămân pe loc; sub foaie rămâne fundalul închis.
+- Implicit: **82%** (marginea de jos cam la 120 px sub „glisează”). La 100% foaia arată ca înainte. Sub 80% nu se poate, ca marginea să nu treacă peste „glisează”.
+- Se ține minte, ca sliderele de text; **Implicit** le readuce pe toate trei.
+- Merge și cu un fundal ales din Setări.
+- Aceleași reguli ca aplicația de Windows v1.10.
+
 ## v1.9 — 26 decembrie 2026
 - **Nou:** două slidere sub slide, **Titlu** și **Text**, pentru mărimea literelor (60–160%, din 5 în 5). Previzualizarea se schimbă pe loc.
 - Valorile alese se țin minte și rămân implicite la următoarea pornire; butonul **Implicit** le readuce la valorile de start.

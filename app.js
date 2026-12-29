@@ -1,8 +1,13 @@
 /* Fără dramă – aplicația web (iPhone). by Ionuț Crețu */
 "use strict";
 
-const VERSION = "1.9";
+const VERSION = "1.10";
 const WHATS_NEW = {
+  "1.10": [
+    "Slider nou „Foaia”: strânge foaia pe verticală, ca marginea arsă de jos să se vadă în TikTok.",
+    "Implicit foaia e strânsă la 82%; la 100% arată ca înainte.",
+    "Se ține minte, ca sliderele de text; „Implicit” le readuce pe toate trei.",
+  ],
   "1.9": [
     "Două slidere noi sub slide: mărimea titlului și mărimea textului.",
     "Valorile alese se țin minte și rămân implicite data viitoare; „Implicit” le readuce.",
@@ -113,8 +118,10 @@ async function loadBg() {
   catch { bgImg = await loadImg("assets/bg_template.png").catch(() => null); }
 }
 
-function sizes() { return { t: +ls.get("title_pct", DEFAULT_TITLE_PCT), b: +ls.get("body_pct", DEFAULT_BODY_PCT) }; }
-function showSizes() { const s = sizes(); $("szT").value = s.t; $("szB").value = s.b; $("szTv").textContent = s.t + "%"; $("szBv").textContent = s.b + "%"; }
+function sizes() { return { t: +ls.get("title_pct", DEFAULT_TITLE_PCT), b: +ls.get("body_pct", DEFAULT_BODY_PCT), s: +ls.get("sheet_pct", DEFAULT_SHEET_PCT) }; }
+let sheetCache = { key: null, c: null };
+function sheetBg() { const k = sizes().s + "|" + (bgImg && bgImg.src); if (sheetCache.key !== k) sheetCache = { key: k, c: compressBackground(bgImg, sizes().s) }; return sheetCache.c; }
+function showSizes() { const s = sizes(); $("szT").value = s.t; $("szB").value = s.b; $("szTv").textContent = s.t + "%"; $("szBv").textContent = s.b + "%"; $("szS").value = s.s; $("szSv").textContent = s.s + "%"; }
 
 function firstSentence() { return ls.get("first_sentence", "1") === "1"; }
 
@@ -128,7 +135,7 @@ function preview() {
     $("navLbl").textContent = "–"; return;
   }
   cur = Math.max(0, Math.min(cur, slides.length - 1));
-  renderSlide(cv, slides[cur], cur + 1, slides.length, bgImg, sizes().t, sizes().b);
+  renderSlide(cv, slides[cur], cur + 1, slides.length, sheetBg(), sizes().t, sizes().b);
   $("navLbl").textContent = `Slide ${cur + 1} din ${slides.length}`;
 }
 
@@ -172,7 +179,7 @@ async function renderAll() {
   const files = [], c = document.createElement("canvas");
   for (let i = 0; i < slides.length; i++) {
     status(`Generez slide-ul ${i + 1} din ${slides.length}…`);
-    renderSlide(c, slides[i], i + 1, slides.length, bgImg, sizes().t, sizes().b);
+    renderSlide(c, slides[i], i + 1, slides.length, sheetBg(), sizes().t, sizes().b);
     const blob = await new Promise(r => c.toBlob(r, "image/png"));
     files.push(new File([blob], `slide_${String(i + 1).padStart(2, "0")}.png`, { type: "image/png" }));
     await new Promise(r => setTimeout(r, 0));
@@ -262,7 +269,8 @@ async function init() {
   showSizes();
   $("szT").oninput = e => { ls.set("title_pct", e.target.value); showSizes(); schedule(60); };
   $("szB").oninput = e => { ls.set("body_pct", e.target.value); showSizes(); schedule(60); };
-  $("szReset").onclick = () => { ls.set("title_pct", DEFAULT_TITLE_PCT); ls.set("body_pct", DEFAULT_BODY_PCT); showSizes(); preview(); };
+  $("szS").oninput = e => { ls.set("sheet_pct", e.target.value); showSizes(); schedule(60); };
+  $("szReset").onclick = () => { ls.set("title_pct", DEFAULT_TITLE_PCT); ls.set("body_pct", DEFAULT_BODY_PCT); ls.set("sheet_pct", DEFAULT_SHEET_PCT); showSizes(); preview(); };
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   let sx = null;                                   // glisare pe previzualizare
   cv.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });

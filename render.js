@@ -196,6 +196,43 @@ function ascent(ctx) {
   return m.fontBoundingBoxAscent || parseFloat(ctx.font) * 1.007;
 }
 
+const DEFAULT_SHEET_PCT = 82, MIN_SHEET_PCT = 80, SHEET_TOP = 150;
+
+/* Strânge foaia pe verticală, ca marginea arsă de jos să urce în zona vizibilă din TikTok. */
+function compressBackground(bg, pct = DEFAULT_SHEET_PCT) {
+  pct = Math.max(MIN_SHEET_PCT, Math.min(100, Math.round(pct)));
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  x.drawImage(bg, 0, 0, W, H);
+  if (pct >= 100) return c;
+  const nh = Math.round((H - SHEET_TOP) * pct / 100);
+  const sw = bg.naturalWidth || bg.width, sh = bg.naturalHeight || bg.height, k = sh / H;
+  // sub foaie: întâi culoarea medie a benzii de sus (acoperă complet foaia veche),
+  // apoi banda întunecată de sus, oglindită și repetată, puțin estompată
+  const d = x.getImageData(0, 0, W, SHEET_TOP).data; let r = 0, gg = 0, b = 0;
+  for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
+  const n = d.length / 4;
+  x.fillStyle = `rgb(${Math.round(r / n)},${Math.round(gg / n)},${Math.round(b / n)})`;
+  x.fillRect(0, SHEET_TOP + nh - 40, W, H - SHEET_TOP - nh + 40);
+  x.save(); x.filter = "blur(6px)";
+  for (let y = SHEET_TOP + nh - 40, flip = true; y < H; y += SHEET_TOP, flip = !flip) {
+    x.save();
+    if (flip) { x.translate(0, y + SHEET_TOP); x.scale(1, -1); x.drawImage(bg, 0, 0, sw, SHEET_TOP * k, 0, 0, W, SHEET_TOP); }
+    else x.drawImage(bg, 0, 0, sw, SHEET_TOP * k, 0, y, W, SHEET_TOP);
+    x.restore();
+  }
+  x.restore();
+  // foaia strânsă, cu îmbinare lină pe ultimii 40 px
+  const p = document.createElement("canvas"); p.width = W; p.height = nh;
+  const px = p.getContext("2d");
+  px.drawImage(bg, 0, SHEET_TOP * k, sw, (H - SHEET_TOP) * k, 0, 0, W, nh);
+  px.globalCompositeOperation = "destination-in";
+  const g = px.createLinearGradient(0, nh - 40, 0, nh); g.addColorStop(0, "#000"); g.addColorStop(1, "rgba(0,0,0,0)");
+  px.fillStyle = g; px.fillRect(0, 0, W, nh);   // un singur dreptunghi (destination-in șterge tot ce e în afara lui)
+  x.drawImage(p, 0, SHEET_TOP);
+  return c;
+}
+
 function renderSlide(canvas, slide, idx, total, bg, titlePct = DEFAULT_TITLE_PCT, bodyPct = DEFAULT_BODY_PCT) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
